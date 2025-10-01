@@ -1,0 +1,19 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.vsidx
+
+# Build
+bin/
+obj/
+
+# Paketler
+*.nupkg
+*.snupkg
+
+# Logs
+*.log
+
+# Publish
+/publish/
