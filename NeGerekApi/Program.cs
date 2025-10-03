@@ -1,4 +1,7 @@
 
+using Microsoft.EntityFrameworkCore;
+using NeGerekApi.Data;
+
 namespace NeGerekApi
 {
     public class Program
@@ -14,9 +17,26 @@ namespace NeGerekApi
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            // 2) DbContext
+            var connStr = builder.Configuration.GetConnectionString("DefaultConnection");
+            builder.Services.AddDbContext<ApplicationDbContext>(opt =>
+                opt.UseSqlServer(connStr));
+
+            // 3) CORS (geli?tirme için herkes serbest, prod’da domain k?s?tlay?n)
+            builder.Services.AddCors(opt =>
+            {
+                opt.AddPolicy("AllowAll", p =>
+                    p.AllowAnyOrigin()
+                     .AllowAnyHeader()
+                     .AllowAnyMethod());
+            });
+
+
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
+            //Middleware
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
