@@ -7,6 +7,10 @@ namespace NeGerekApi.Models
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid ItemId { get; set; }
 
+        // NEW ↓
+        public Guid OwnerId { get; set; }      // İlanı açan kullanıcı
+        public User Owner { get; set; } = null!;
+
         public ListingType Type { get; set; } = ListingType.Sale;
         public decimal? Price { get; set; }    // DonateEligible ise null
         public ListingStatus Status { get; set; } = ListingStatus.Active;

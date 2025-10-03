@@ -6,23 +6,23 @@ namespace NeGerekApi
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static  async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+         
 
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+  
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            // 2) DbContext
+            // DbContext
             var connStr = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<ApplicationDbContext>(opt =>
                 opt.UseSqlServer(connStr));
 
-            // 3) CORS (geli?tirme için herkes serbest, prod’da domain k?s?tlay?n)
+ 
             builder.Services.AddCors(opt =>
             {
                 opt.AddPolicy("AllowAll", p =>
@@ -35,10 +35,22 @@ namespace NeGerekApi
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
-            //Middleware
+
             if (app.Environment.IsDevelopment())
             {
+                
+                using var scope = app.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                try
+                {
+                    await db.Database.MigrateAsync();
+                }
+                catch (Exception ex)
+                {
+                    
+                    app.Logger.LogError(ex, "Auto-migrate failed");
+
+                }
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
@@ -50,7 +62,7 @@ namespace NeGerekApi
 
             app.MapControllers();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
